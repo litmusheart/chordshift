@@ -113,18 +113,25 @@
         </section>
 
         <section id="result-panel" class="panel result-panel" aria-labelledby="result-title" hidden>
-          <div class="result-heading">
-            <p id="result-title">TRANSPOSED CHORDS</p>
-            <span id="shift-badge"></span>
+          <div class="result-comparison">
+            <div class="original-progression">
+              <span class="detail-label">ORIGINAL</span>
+              <p id="original-result"></p>
+            </div>
+            <div class="transposed-progression">
+              <div class="result-heading">
+                <p id="result-title">TRANSPOSED CHORDS</p>
+                <span id="shift-badge"></span>
+              </div>
+              <div id="result" class="result" aria-live="polite"></div>
+            </div>
           </div>
-          <div id="result" class="result" aria-live="polite"></div>
 
-          <section class="progression-playback" aria-labelledby="progression-playback-title">
+          <section class="progression-playback playback-control-group" aria-labelledby="progression-playback-title">
             <header class="progression-playback-heading">
               <div>
-                <p class="detail-label">HEAR THE RESULT FIRST</p>
-                <h2 id="progression-playback-title">Progression Playback</h2>
-                <p class="progression-playback-intro section-lede">Listen before exploring individual fingerings.</p>
+                <p class="detail-label">PLAYBACK</p>
+                <h2 id="progression-playback-title">Hear the result</h2>
               </div>
               <div class="progression-transport" aria-label="Progression transport">
                 <button id="play-progression" class="play-button" type="button">&#9654; Play</button>
@@ -163,16 +170,11 @@
                 </label>
               </div>
 
-              <div class="audio-options segmented-options progression-source-control" role="group" aria-labelledby="progression-source-label">
-                <p id="progression-source-label" class="control-group-heading">Play source</p>
-                <label><input type="radio" name="progression-source" value="transposed" checked><span>Transposed</span></label>
-                <label><input type="radio" name="progression-source" value="original"><span>Original</span></label>
-              </div>
-
-              <div class="audio-options segmented-options progression-instrument-control" role="group" aria-labelledby="progression-instrument-label">
-                <p id="progression-instrument-label" class="control-group-heading">Instrument</p>
-                <label><input type="radio" name="progression-instrument" value="piano" checked><span>Piano</span></label>
-                <label><input type="radio" name="progression-instrument" value="guitar"><span>Guitar</span></label>
+              <div class="audio-options segmented-options progression-beats-control" role="group" aria-labelledby="progression-beats-label">
+                <p id="progression-beats-label" class="control-group-heading">Beats per chord</p>
+                <label><input type="radio" name="progression-beats" value="1"><span>1</span></label>
+                <label><input type="radio" name="progression-beats" value="2"><span>2</span></label>
+                <label><input type="radio" name="progression-beats" value="4" checked><span>4</span></label>
               </div>
 
               <div class="audio-options segmented-options progression-pattern-control" role="group" aria-labelledby="progression-pattern-label">
@@ -182,11 +184,16 @@
                 <label data-progression-instrument="guitar" hidden><input type="radio" name="progression-pattern" value="strum"><span>Strum</span></label>
               </div>
 
-              <div class="audio-options segmented-options progression-beats-control" role="group" aria-labelledby="progression-beats-label">
-                <p id="progression-beats-label" class="control-group-heading">Beats per chord</p>
-                <label><input type="radio" name="progression-beats" value="1"><span>1</span></label>
-                <label><input type="radio" name="progression-beats" value="2"><span>2</span></label>
-                <label><input type="radio" name="progression-beats" value="4" checked><span>4</span></label>
+              <div class="audio-options segmented-options progression-instrument-control" role="group" aria-labelledby="progression-instrument-label">
+                <p id="progression-instrument-label" class="control-group-heading">Instrument</p>
+                <label><input type="radio" name="progression-instrument" value="piano" checked><span>Piano</span></label>
+                <label><input type="radio" name="progression-instrument" value="guitar"><span>Guitar</span></label>
+              </div>
+
+              <div class="audio-options segmented-options progression-source-control" role="group" aria-labelledby="progression-source-label">
+                <p id="progression-source-label" class="control-group-heading">Play source</p>
+                <label><input type="radio" name="progression-source" value="transposed" checked><span>Transposed</span></label>
+                <label><input type="radio" name="progression-source" value="original"><span>Original</span></label>
               </div>
 
               <label class="progression-loop-control" for="progression-loop">
@@ -195,6 +202,11 @@
               </label>
             </div>
           </section>
+
+          <div class="result-actions">
+            <button id="copy" class="secondary" type="button">Copy Result</button>
+            <button id="reset" class="ghost" type="button">Reset</button>
+          </div>
 
           <section id="capo-suggestion" class="capo-recommendation" aria-live="polite" hidden></section>
 
@@ -208,10 +220,6 @@
             <div id="result-voicings-grid" class="result-voicings-grid"></div>
           </section>
 
-          <div class="result-actions">
-            <button id="copy" class="secondary" type="button">Copy Result</button>
-            <button id="reset" class="ghost" type="button">Reset</button>
-          </div>
         </section>
       </div>
     </section>
@@ -247,7 +255,7 @@
           </div>
         </section>
 
-        <section id="playback-panel" class="panel playback-section" aria-labelledby="playback-title">
+        <section id="playback-panel" class="panel playback-section playback-control-group" aria-labelledby="playback-title">
           <div class="playback-heading">
             <div>
               <p class="detail-label">LISTEN</p>

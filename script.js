@@ -15,6 +15,7 @@ const directionLabel = document.querySelector("#direction-label");
 const errorMessage = document.querySelector("#error-message");
 const resultPanel = document.querySelector("#result-panel");
 const result = document.querySelector("#result");
+const originalResult = document.querySelector("#original-result");
 const shiftBadge = document.querySelector("#shift-badge");
 const capoToggle = document.querySelector("#capo-toggle");
 const capoSuggestion = document.querySelector("#capo-suggestion");
@@ -2615,8 +2616,11 @@ function renderResultVoicings(originalChords, transposedChords, useFlats, capoOp
       guitarDiagramPreview
     );
     const actions = createResultElement("div", "result-card-actions");
-    actions.append(
-      play,
+    actions.append(play);
+    const details = createResultElement("details", "result-card-details");
+    const detailsSummary = createResultElement("summary", "", "Piano and guitar details");
+    const detailActions = createResultElement("div", "result-card-detail-actions");
+    detailActions.append(
       createResultDetailLink(
         { chordName, useFlats, view: "piano", capo, playedShape },
         "Explore Piano"
@@ -2627,7 +2631,8 @@ function renderResultVoicings(originalChords, transposedChords, useFlats, capoOp
       )
     );
     previews.append(pianoPreview, guitarPreview);
-    card.append(header, notes, previews, actions);
+    details.append(detailsSummary, previews, detailActions);
+    card.append(header, notes, actions, details);
     resultVoicingsGrid.append(card);
   });
   updateResultPlaybackControls();
@@ -3008,17 +3013,7 @@ function createLibraryDetailPreview(entry) {
   preview.setAttribute("aria-label", `${libraryState.preview === "piano" ? "Piano" : "Guitar"} preview for ${entry.symbol}`);
 
   if (libraryState.preview === "piano") {
-    const fingering = FINGERINGS.right[entry.chordData.chordPitches.length];
-    const libraryFingering = createResultElement("p", "fingering-text library-preview-fingering");
-    setFingeringDescription(
-      libraryFingering,
-      "Right hand:",
-      entry.chordData.chordNotes.map((note, index) => `${note}(${fingering[index]})`).join(" – ")
-    );
-    preview.append(
-      createMiniPianoPreview(entry.chordData, { chordName: entry.symbol }),
-      libraryFingering
-    );
+    preview.append(createMiniPianoPreview(entry.chordData, { chordName: entry.symbol }));
   } else {
     const difficulty = getLibraryGuitarDifficulty(entry.symbol);
     const guitarPreview = createMiniGuitarPreview(entry.symbol);
@@ -3046,11 +3041,64 @@ function createLibraryDetailPreview(entry) {
   return preview;
 }
 
+function createLibraryDisclosure(label, content, className = "") {
+  const details = createResultElement("details", `library-detail-disclosure ${className}`.trim());
+  details.dataset.librarySection = className || label.toLowerCase().replace(/\s+/g, "-");
+  const summary = createResultElement("summary", "", label);
+  const body = createResultElement("div", "library-detail-disclosure-body");
+  body.append(...(Array.isArray(content) ? content : [content]));
+  details.append(summary, body);
+  return details;
+}
+
+function createLibraryFingeringPanel(entry) {
+  const panel = createResultElement("div", "library-fingering-stack");
+  const pianoFingering = FINGERINGS.right[entry.chordData.chordPitches.length];
+  const pianoItem = createResultElement("div", "library-fingering-item");
+  pianoItem.append(
+    createResultElement("p", "library-fingering-heading", "Right hand"),
+    createResultElement(
+      "p",
+      "library-fingering-notes",
+      entry.chordData.chordNotes.map((note, index) => `${note}(${pianoFingering[index]})`).join(" · ")
+    )
+  );
+  panel.append(pianoItem);
+
+  const guitarMatch = getGuitarChordMatch(entry.symbol);
+  const guitarItem = createResultElement("div", "library-fingering-item");
+  if (!guitarMatch) {
+    guitarItem.append(
+      createResultElement("p", "library-fingering-heading", "Guitar"),
+      createResultElement("p", "library-fingering-notes", "Guitar fingering is not available for this chord yet.")
+    );
+  } else {
+    const selectedFingering = getSelectedGuitarFingering(entry.symbol, guitarMatch.chord);
+    const frettedNotes = guitarMatch.chord.shape.strings
+      .map((string, index) => {
+        if (string.state !== "fretted") return null;
+        const finger = selectedFingering.fingers[index];
+        return `${GUITAR_STRING_LABELS[index]} ${string.fret}(${finger})`;
+      })
+      .filter(Boolean);
+    guitarItem.append(
+      createResultElement("p", "library-fingering-heading", `Guitar · ${selectedFingering.name}`),
+      createResultElement("p", "library-fingering-notes", frettedNotes.join(" · "))
+    );
+  }
+  panel.append(guitarItem);
+  return panel;
+}
+
 function renderLibraryDetail() {
   const parsed = parseChord(libraryState.selectedChord);
   if (!parsed) return;
   const entry = createLibraryEntry(parsed.rootPitchClass, parsed.suffix, libraryState.useFlats);
   libraryState.selectedChord = entry.symbol;
+  const previousSymbol = libraryDetailContent.querySelector(".library-detail-heading h2")?.textContent;
+  const openSections = previousSymbol === entry.symbol
+    ? new Set(Array.from(libraryDetailContent.querySelectorAll(".library-detail-disclosure[open]"), section => section.dataset.librarySection))
+    : new Set();
   libraryDetailContent.replaceChildren();
 
   const header = createResultElement("header", "library-detail-heading");
@@ -3058,7 +3106,8 @@ function renderLibraryDetail() {
   headingCopy.append(
     createResultElement("p", "detail-label", "SELECTED CHORD"),
     createResultElement("h2", "", entry.symbol),
-    createResultElement("p", "library-detail-name", entry.fullName)
+    createResultElement("p", "library-detail-name", entry.fullName),
+    createResultElement("p", "library-detail-notes", entry.chordData.chordNotes.join(" · "))
   );
   if (entry.alternateSymbol) {
     headingCopy.append(createResultElement("p", "library-enharmonic", `Also written as ${entry.alternateSymbol}`));
@@ -3075,7 +3124,6 @@ function renderLibraryDetail() {
   };
   addFact("Root family", entry.root);
   addFact("Category", entry.primaryFamily.name);
-  addFact("Notes", entry.chordData.chordNotes.join(" · "));
   addFact("Formula", entry.chordData.formula.replace(/\s+[–-]\s+/g, " · "));
 
   const character = createResultElement("p", "library-character", getLibraryDescription(entry));
@@ -3126,7 +3174,8 @@ function renderLibraryDetail() {
     useFlats: libraryState.useFlats
   }));
 
-  const relatedSection = createResultElement("details", "library-related");
+  const relatedSection = createResultElement("details", "library-related library-detail-disclosure");
+  relatedSection.dataset.librarySection = "library-related";
   relatedSection.append(createResultElement("summary", "", "Related chords"));
   const related = getLibraryRelatedChords(entry);
   const addRelatedGroup = (label, chordNames) => {
@@ -3146,14 +3195,32 @@ function renderLibraryDetail() {
   addRelatedGroup("Simpler", related.simpler);
   addRelatedGroup("Same root", related.sameRoot);
 
+  const instrumentDisclosure = createLibraryDisclosure(
+    "Piano and Guitar",
+    [tabs, createLibraryDetailPreview(entry), explorerAction],
+    "library-instrument-disclosure"
+  );
+  const fingeringDisclosure = createLibraryDisclosure(
+    "Fingerings",
+    createLibraryFingeringPanel(entry),
+    "library-fingering-disclosure"
+  );
+  const theoryDisclosure = createLibraryDisclosure(
+    "Theory",
+    [facts, character],
+    "library-theory-disclosure"
+  );
+
+  [instrumentDisclosure, fingeringDisclosure, theoryDisclosure, relatedSection].forEach(section => {
+    section.open = openSections.has(section.dataset.librarySection);
+  });
+
   libraryDetailContent.append(
     header,
-    facts,
-    character,
-    tabs,
-    createLibraryDetailPreview(entry),
     playbackActions,
-    explorerAction,
+    instrumentDisclosure,
+    fingeringDisclosure,
+    theoryDisclosure,
     relatedSection
   );
   updateLibraryPlaybackControls();
@@ -3178,8 +3245,8 @@ function createLibraryResultCard(entry) {
   selectButton.addEventListener("click", () => selectLibraryChord(entry.symbol));
 
   const actions = createResultElement("div", "library-card-actions");
-  const play = createLibraryPlayButton(entry.symbol, "chord", "piano", "Play", "ghost library-quick-play");
-  const open = createResultElement("button", "secondary", "Explore");
+  const play = createLibraryPlayButton(entry.symbol, "chord", "piano", "Play", "play-button library-quick-play");
+  const open = createResultElement("button", "ghost", "Explore");
   open.type = "button";
   open.setAttribute("aria-label", `Open details for ${entry.symbol}`);
   open.addEventListener("click", () => selectLibraryChord(entry.symbol));
@@ -3191,7 +3258,12 @@ function createLibraryResultCard(entry) {
 function placeLibraryDetailPanel(selectedCard = null) {
   const mobile = window.matchMedia?.("(max-width: 900px)").matches;
   if (mobile && selectedCard) {
-    selectedCard.after(libraryDetail);
+    const grid = selectedCard.parentElement;
+    const cards = Array.from(grid.querySelectorAll(":scope > .library-result-card"));
+    const selectedIndex = cards.indexOf(selectedCard);
+    const columnCount = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const rowEndIndex = Math.min(cards.length - 1, Math.ceil((selectedIndex + 1) / columnCount) * columnCount - 1);
+    cards[rowEndIndex].after(libraryDetail);
     return;
   }
   if (mobile) {
@@ -3933,6 +4005,7 @@ form.addEventListener("submit", event => {
     semitones,
     capoRecommendation: null
   };
+  originalResult.textContent = chords.map(chord => chord.originalSymbol || chord.normalizedSymbol).join(" ");
   result.textContent = transposedChords.join(" ");
   shiftBadge.textContent = semitones === 0 ? "NO CHANGE" : `${semitones > 0 ? "+" : ""}${semitones} SEMITONES`;
   renderProgressionSequence();
@@ -3971,6 +4044,7 @@ document.querySelector("#reset").addEventListener("click", () => {
   setHand("right");
   clearError();
   lastTransposition = null;
+  originalResult.textContent = "";
   resultCardMode = "sounding";
   explorerCapoContext = null;
   resultVoicingsGrid.replaceChildren();
