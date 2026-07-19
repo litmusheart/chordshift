@@ -1,23 +1,78 @@
 # ChordShift
 
-ChordShift is a tiny, dependency-free chord transposer that runs entirely in a web browser. It supports major, minor, seventh, and minor-seventh chords with sharps and flats.
+ChordShift is a browser-based application for musicians, students, and guitar or piano players who need to quickly transpose chord progressions, explore chord fingerings, and listen to how chords sound.
 
-## Open the app
+The application works entirely in the browser using HTML, CSS, and JavaScript, with no backend or external frameworks.
 
-1. Open this project folder.
-2. Double-click `index.html`.
 
-The app will open in your default browser. No installation, terminal command, server, account, or internet connection is needed.
+## GitHub Repository
 
-If double-clicking does not work, right-click `index.html`, choose **Open with**, and select a browser such as Chrome, Edge, Firefox, or Safari.
+```
+https://github.com/litmusheart/chordshift
+```
 
-## Use it
+## Features
 
-Enter space-separated chords such as `C Am F G`, choose a semitone shift with the minus and plus buttons, and select **Transpose**. The available range is 12 semitones down to 12 semitones up.
+### Chord Transposition
+- Transpose entire chord progressions by semitones.
+- Preserve chord quality while changing the root note.
+- Support for common chord notation.
 
-Examples:
+### Capo Recommendations
+- Suggest capo positions that produce easier guitar chord shapes.
+- Display alternative chord names when using a capo.
 
-- `C Am F G` at `+2` → `D Bm G A`
-- `D Bm G A` at `-2` → `C Am F G`
+### Chord Explorer
+- Interactive Piano and Guitar tabs.
+- Piano keyboard visualization.
+- Guitar fretboard diagrams.
+- Multiple guitar fingering variants.
+- Piano fingering recommendations.
 
-Everything stays on your device.
+### Audio Playback
+- Play complete chord progressions.
+- Play individual chords.
+- Separate Piano and Guitar playback.
+- Adjustable playback settings including speed and playback options.
+- Built using the Web Audio API.
+
+### Additional Features
+- Copy transposed progressions.
+- Responsive design for desktop and mobile devices.
+- Input validation for unsupported chord symbols.
+
+---
+
+## How to Use
+
+1. Open the application.
+2. Enter a chord progression.
+3. Choose the desired transposition.
+4. View the transposed progression.
+5. Play the progression or individual chords.
+6. Explore piano and guitar fingerings in the Chord Explorer.
+7. Use the suggested capo position if desired.
+
+
+## Known Limitations
+
+- Playback requires a modern browser with Web Audio API support.
+- The application is designed for standard chord notation.
+- Sound quality is synthesized rather than sampled.
+
+---
+
+## Future Improvements
+
+Possible future enhancements include:
+
+- Additional instruments
+- More advanced chord recognition
+- User-defined tunings
+- Saving custom progressions
+
+---
+
+## Author
+
+Created as a university web application project.
