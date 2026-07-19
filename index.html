@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Transpose, explore, and play chords on piano and guitar.">
+  <title>ChordShift</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <nav class="app-nav" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="ChordShift home">
+        <span class="logo" aria-hidden="true">&#9839;</span>
+        <span>ChordShift</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="#home" data-nav-page="home">Home</a>
+        <a class="nav-link" href="#transposer" data-nav-page="transposer">Transposer</a>
+        <a class="nav-link" href="#explorer" data-nav-page="explorer">Chord Explorer</a>
+        <a class="nav-link" href="#library" data-nav-page="library">Chord Library</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <section class="app-page home-page" data-page="home" aria-labelledby="home-title" hidden>
+      <div class="home-hero">
+        <div class="home-hero-copy section-intro">
+          <p class="eyebrow">CHORDSHIFT / MUSIC WORKBENCH</p>
+          <h1 id="home-title">
+            <span>Transpose.</span>
+            <span>Explore.</span>
+            <span><em>Hear</em> the difference.</span>
+          </h1>
+          <p class="home-description section-lede">A focused workspace for moving progressions, understanding harmony, and seeing how every chord lives under your hands.</p>
+          <div class="home-actions" aria-label="Start using ChordShift">
+            <a class="home-primary-action" href="#transposer">Open Transposer <span aria-hidden="true">&#8594;</span></a>
+            <a class="home-secondary-action" href="#library">Browse Chord Library</a>
+          </div>
+        </div>
+        <aside class="home-motif" aria-hidden="true">
+          <span class="motif-index">NO. 01 / IN C</span>
+          <strong>Cmaj7</strong>
+          <span class="motif-notes">C &middot; E &middot; G &middot; B</span>
+          <span class="motif-progression">Cmaj7 &nbsp;&rarr;&nbsp; Am7 &nbsp;&rarr;&nbsp; F &nbsp;&rarr;&nbsp; G7</span>
+        </aside>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-number" aria-hidden="true">01</span>
+          <h2>Transpose Chords</h2>
+          <p>Change the key of a chord progression and find a suitable capo position.</p>
+          <a class="card-link" href="#transposer">Open Transposer <span aria-hidden="true">&#8594;</span></a>
+        </article>
+        <article class="feature-card">
+          <span class="feature-number" aria-hidden="true">02</span>
+          <h2>Chord Explorer</h2>
+          <p>View chord notes, piano keys, guitar shapes, fingerings and hear each chord.</p>
+          <a class="card-link" href="#explorer">Open Chord Explorer <span aria-hidden="true">&#8594;</span></a>
+        </article>
+        <article class="feature-card">
+          <span class="feature-number" aria-hidden="true">03</span>
+          <h2>Chord Library</h2>
+          <p>Browse supported chord types, notes, symbols and instrument views.</p>
+          <a class="card-link" href="#library">Browse Chords <span aria-hidden="true">&#8594;</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="app-page" data-page="transposer" aria-labelledby="transposer-title" hidden>
+      <div class="page-heading section-intro tool-page-heading">
+        <p class="eyebrow">CHANGE KEY</p>
+        <h1 id="transposer-title">Chord Transposer</h1>
+        <p class="section-lede">Move a progression up or down while keeping its chord qualities intact.</p>
+      </div>
+
+      <div class="transposer-layout">
+        <section class="panel input-panel" aria-label="Transposition controls">
+          <p class="panel-frame-heading">CHORDS TRANSPOSER</p>
+          <form id="transpose-form" novalidate>
+            <label for="progression">Chord progression</label>
+            <input id="progression" name="progression" type="text" placeholder="C Am F G" autocomplete="off" spellcheck="false" aria-describedby="input-hint error-message">
+            <p id="input-hint" class="hint">Separate chords with spaces. Try C, F#m, Bb7, Cmaj7, or Am7.</p>
+
+            <div class="control-grid">
+              <div class="form-fieldset" role="group" aria-labelledby="semitones-group-label">
+                <p id="semitones-group-label" class="control-group-heading">Semitones</p>
+                <div class="stepper">
+                  <button id="minus" class="step-button stepper-button" type="button" aria-label="Transpose down one semitone">&#8722;</button>
+                  <output id="semitone-value" for="minus plus" aria-live="polite">0</output>
+                  <button id="plus" class="step-button stepper-button" type="button" aria-label="Transpose up one semitone">+</button>
+                </div>
+                <p id="direction-label" class="direction" aria-live="polite">No change</p>
+              </div>
+
+              <div class="form-fieldset spelling-fieldset" role="group" aria-labelledby="spelling-group-label">
+                <p id="spelling-group-label" class="control-group-heading">Chord spelling</p>
+                <label><input type="radio" name="spelling" value="auto" checked> Auto</label>
+                <label><input type="radio" name="spelling" value="sharps"> Sharps</label>
+                <label><input type="radio" name="spelling" value="flats"> Flats</label>
+              </div>
+            </div>
+
+            <label class="check-row" for="capo-toggle">
+              <input id="capo-toggle" type="checkbox">
+              <span>Suggest an easier capo position</span>
+            </label>
+
+            <p id="error-message" class="error" role="alert" hidden></p>
+            <button class="primary" type="submit">Transpose</button>
+          </form>
+        </section>
+
+        <section id="result-panel" class="panel result-panel" aria-labelledby="result-title" hidden>
+          <div class="result-heading">
+            <p id="result-title">TRANSPOSED CHORDS</p>
+            <span id="shift-badge"></span>
+          </div>
+          <div id="result" class="result" aria-live="polite"></div>
+
+          <section class="progression-playback" aria-labelledby="progression-playback-title">
+            <header class="progression-playback-heading">
+              <div>
+                <p class="detail-label">HEAR THE RESULT FIRST</p>
+                <h2 id="progression-playback-title">Progression Playback</h2>
+                <p class="progression-playback-intro section-lede">Listen before exploring individual fingerings.</p>
+              </div>
+              <div class="progression-transport" aria-label="Progression transport">
+                <button id="play-progression" class="play-button" type="button">&#9654; Play</button>
+                <button id="stop-progression" class="secondary" type="button" disabled>&#9632; Stop</button>
+              </div>
+            </header>
+
+            <div id="progression-sequence" class="progression-sequence" aria-label="Progression chords"></div>
+
+            <div class="progression-status-block">
+              <div>
+                <span class="detail-label">NOW PLAYING</span>
+                <strong id="progression-now-playing">Ready</strong>
+              </div>
+              <div class="progression-position">
+                <span id="progression-chord-position">Chord &mdash;</span>
+                <span id="progression-beat-position">Beat &mdash;</span>
+              </div>
+              <div class="progression-meter" aria-hidden="true"><span id="progression-meter-fill"></span></div>
+              <p id="progression-announcement" class="sr-only" aria-live="polite"></p>
+            </div>
+
+            <div class="progression-control-grid">
+              <div class="progression-tempo-control">
+                <span class="progression-control-label">Tempo</span>
+                <div class="tempo-stepper">
+                  <button id="progression-tempo-minus" class="stepper-button" type="button" aria-label="Decrease tempo by 5 BPM">&minus;</button>
+                  <label for="progression-tempo" class="sr-only">Tempo in beats per minute</label>
+                  <input id="progression-tempo" type="number" min="40" max="220" step="1" value="100" inputmode="numeric">
+                  <span>BPM</span>
+                  <button id="progression-tempo-plus" class="stepper-button" type="button" aria-label="Increase tempo by 5 BPM">+</button>
+                </div>
+                <label class="tempo-range-label" for="progression-tempo-range">
+                  <span class="sr-only">Tempo slider</span>
+                  <input id="progression-tempo-range" type="range" min="40" max="220" step="1" value="100">
+                </label>
+              </div>
+
+              <div class="audio-options segmented-options progression-source-control" role="group" aria-labelledby="progression-source-label">
+                <p id="progression-source-label" class="control-group-heading">Play source</p>
+                <label><input type="radio" name="progression-source" value="transposed" checked><span>Transposed</span></label>
+                <label><input type="radio" name="progression-source" value="original"><span>Original</span></label>
+              </div>
+
+              <div class="audio-options segmented-options progression-instrument-control" role="group" aria-labelledby="progression-instrument-label">
+                <p id="progression-instrument-label" class="control-group-heading">Instrument</p>
+                <label><input type="radio" name="progression-instrument" value="piano" checked><span>Piano</span></label>
+                <label><input type="radio" name="progression-instrument" value="guitar"><span>Guitar</span></label>
+              </div>
+
+              <div class="audio-options segmented-options progression-pattern-control" role="group" aria-labelledby="progression-pattern-label">
+                <p id="progression-pattern-label" class="control-group-heading">Pattern</p>
+                <label><input type="radio" name="progression-pattern" value="chords" checked><span>Chords</span></label>
+                <label><input type="radio" name="progression-pattern" value="arpeggio"><span>Arpeggio</span></label>
+                <label data-progression-instrument="guitar" hidden><input type="radio" name="progression-pattern" value="strum"><span>Strum</span></label>
+              </div>
+
+              <div class="audio-options segmented-options progression-beats-control" role="group" aria-labelledby="progression-beats-label">
+                <p id="progression-beats-label" class="control-group-heading">Beats per chord</p>
+                <label><input type="radio" name="progression-beats" value="1"><span>1</span></label>
+                <label><input type="radio" name="progression-beats" value="2"><span>2</span></label>
+                <label><input type="radio" name="progression-beats" value="4" checked><span>4</span></label>
+              </div>
+
+              <label class="progression-loop-control" for="progression-loop">
+                <span><strong>Loop</strong><small>Repeat from the first chord</small></span>
+                <input id="progression-loop" type="checkbox" role="switch" aria-label="Loop progression">
+              </label>
+            </div>
+          </section>
+
+          <section id="capo-suggestion" class="capo-recommendation" aria-live="polite" hidden></section>
+
+          <section class="result-voicings" aria-labelledby="result-voicings-title">
+            <div class="result-voicings-heading">
+              <div>
+                <p class="detail-label">CHORD-BY-CHORD</p>
+                <h2 id="result-voicings-title">Transposed chords and fingerings</h2>
+              </div>
+            </div>
+            <div id="result-voicings-grid" class="result-voicings-grid"></div>
+          </section>
+
+          <div class="result-actions">
+            <button id="copy" class="secondary" type="button">Copy Result</button>
+            <button id="reset" class="ghost" type="button">Reset</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="app-page" data-page="explorer" aria-labelledby="explorer-page-title" hidden>
+      <div class="page-heading section-intro tool-page-heading">
+        <p class="eyebrow">PIANO &amp; GUITAR</p>
+        <h1 id="explorer-page-title">Chord Explorer</h1>
+        <p class="section-lede">Study one chord across piano and guitar without losing your place.</p>
+      </div>
+
+      <div class="instrument-flow explorer-flow">
+        <section class="panel explorer-selection-panel" aria-label="Selected chord">
+          <div class="compact-chord-selector explorer-chord-summary">
+            <div>
+              <span class="compact-selector-label">Selected chord</span>
+              <strong id="explorer-detail-name"></strong>
+              <span id="explorer-selector-label" class="compact-selector-detail"></span>
+              <p class="explorer-summary-notes">Notes: <span id="explorer-detail-notes"></span></p>
+            </div>
+            <div class="explorer-chord-actions">
+              <button id="explorer-primary-play" class="play-button play-chord-button explorer-primary-play" type="button">&#9654; Play Chord</button>
+              <button id="explorer-change-chord" class="secondary change-chord-button" type="button" aria-haspopup="dialog" aria-controls="chord-picker-dialog">Change chord</button>
+            </div>
+          </div>
+
+          <div class="instrument-switch-block">
+            <span class="compact-selector-label">View</span>
+            <div class="instrument-tabs" role="tablist" aria-label="Choose instrument view">
+              <button id="piano-view-tab" class="instrument-tab is-selected" type="button" role="tab" data-instrument-view="piano" aria-selected="true" aria-controls="piano-view">Piano</button>
+              <button id="guitar-view-tab" class="instrument-tab" type="button" role="tab" data-instrument-view="guitar" aria-selected="false" aria-controls="guitar-view" tabindex="-1">Guitar</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="playback-panel" class="panel playback-section" aria-labelledby="playback-title">
+          <div class="playback-heading">
+            <div>
+              <p class="detail-label">LISTEN</p>
+              <h2 id="playback-title">Playback</h2>
+            </div>
+          </div>
+          <div class="playback-quick-controls">
+            <div class="audio-options segmented-options" role="group" aria-labelledby="playback-mode-label">
+              <p id="playback-mode-label" class="control-group-heading">Mode</p>
+              <label><input type="radio" name="playback-mode" value="chord" checked><span>Chord</span></label>
+              <label><input type="radio" name="playback-mode" value="arpeggio"><span>Arpeggio</span></label>
+            </div>
+            <div id="piano-arpeggio-speed-control" class="audio-options segmented-options speed-options" role="group" aria-labelledby="piano-arpeggio-speed-label" hidden>
+              <p id="piano-arpeggio-speed-label" class="control-group-heading">Arpeggio speed</p>
+              <label><input type="radio" name="piano-arpeggio-speed" value="slow"><span>Slow</span></label>
+              <label><input type="radio" name="piano-arpeggio-speed" value="medium" checked><span>Medium</span></label>
+              <label><input type="radio" name="piano-arpeggio-speed" value="fast"><span>Fast</span></label>
+            </div>
+            <div id="guitar-direction-control" class="audio-options segmented-options guitar-playback-control" role="group" aria-labelledby="guitar-direction-label" hidden>
+              <p id="guitar-direction-label" class="control-group-heading">Strum direction</p>
+              <label><input type="radio" name="guitar-direction" value="down" checked><span id="guitar-direction-down">Down</span></label>
+              <label><input type="radio" name="guitar-direction" value="up"><span id="guitar-direction-up">Up</span></label>
+            </div>
+            <div id="guitar-strum-speed-control" class="audio-options segmented-options speed-options" role="group" aria-labelledby="guitar-strum-speed-label" hidden>
+              <p id="guitar-strum-speed-label" class="control-group-heading">Strum speed</p>
+              <label><input type="radio" name="guitar-strum-speed" value="slow"><span>Slow</span></label>
+              <label><input type="radio" name="guitar-strum-speed" value="medium" checked><span>Medium</span></label>
+              <label><input type="radio" name="guitar-strum-speed" value="fast"><span>Fast</span></label>
+            </div>
+            <div id="guitar-arpeggio-speed-control" class="audio-options segmented-options speed-options" role="group" aria-labelledby="guitar-arpeggio-speed-label" hidden>
+              <p id="guitar-arpeggio-speed-label" class="control-group-heading">Arpeggio speed</p>
+              <label><input type="radio" name="guitar-arpeggio-speed" value="slow"><span>Slow</span></label>
+              <label><input type="radio" name="guitar-arpeggio-speed" value="medium" checked><span>Medium</span></label>
+              <label><input type="radio" name="guitar-arpeggio-speed" value="fast"><span>Fast</span></label>
+            </div>
+          </div>
+          <details id="sound-settings" class="sound-settings">
+            <summary>Sound settings</summary>
+            <div id="piano-sound-settings" class="sound-settings-grid">
+              <div class="audio-options segmented-options sound-options" role="group" aria-labelledby="piano-tone-label">
+                <p id="piano-tone-label" class="control-group-heading">Piano tone</p>
+                <label><input type="radio" name="piano-tone" value="soft" checked><span>Soft Piano</span></label>
+                <label><input type="radio" name="piano-tone" value="bright"><span>Bright Piano</span></label>
+              </div>
+              <label class="audio-slider" for="piano-volume">
+                <span>Volume <output id="piano-volume-value" for="piano-volume">65%</output></span>
+                <input id="piano-volume" type="range" min="0" max="100" value="65">
+              </label>
+              <label class="audio-slider" for="piano-sustain">
+                <span>Sustain</span>
+                <input id="piano-sustain" type="range" min="0" max="100" value="45">
+                <span class="slider-ends"><span>Short</span><span>Long</span></span>
+              </label>
+            </div>
+            <div id="guitar-sound-settings" class="sound-settings-grid" hidden>
+              <div class="audio-options segmented-options sound-options" role="group" aria-labelledby="guitar-tone-label">
+                <p id="guitar-tone-label" class="control-group-heading">Guitar tone</p>
+                <label><input type="radio" name="guitar-tone" value="acoustic" checked><span>Acoustic</span></label>
+                <label><input type="radio" name="guitar-tone" value="mellow"><span>Mellow</span></label>
+                <label><input type="radio" name="guitar-tone" value="bright"><span>Bright</span></label>
+              </div>
+              <label class="audio-slider" for="guitar-volume">
+                <span>Volume <output id="guitar-volume-value" for="guitar-volume">65%</output></span>
+                <input id="guitar-volume" type="range" min="0" max="100" value="65">
+              </label>
+              <label class="audio-slider" for="guitar-resonance">
+                <span>Resonance</span>
+                <input id="guitar-resonance" type="range" min="0" max="100" value="52">
+                <span class="slider-ends"><span>Quick</span><span>Long</span></span>
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <section id="piano-view" class="instrument-view" role="tabpanel" aria-labelledby="piano-view-tab">
+          <section class="panel piano-card">
+            <div class="piano-toolbar">
+              <p class="piano-label">Piano Fingering</p>
+            </div>
+            <div id="piano" class="piano" role="group" aria-label="Playable piano keyboard">
+              <div class="piano-key white-key" data-pitch="-3"><span>A</span></div><div class="piano-key white-key" data-pitch="-1"><span>B</span></div>
+              <div class="piano-key white-key" data-pitch="0"><span>C</span></div><div class="piano-key white-key" data-pitch="2"><span>D</span></div><div class="piano-key white-key" data-pitch="4"><span>E</span></div><div class="piano-key white-key" data-pitch="5"><span>F</span></div><div class="piano-key white-key" data-pitch="7"><span>G</span></div><div class="piano-key white-key" data-pitch="9"><span>A</span></div><div class="piano-key white-key" data-pitch="11"><span>B</span></div>
+              <div class="piano-key white-key" data-pitch="12"><span>C</span></div><div class="piano-key white-key" data-pitch="14"><span>D</span></div><div class="piano-key white-key" data-pitch="16"><span>E</span></div><div class="piano-key white-key" data-pitch="17"><span>F</span></div><div class="piano-key white-key" data-pitch="19"><span>G</span></div><div class="piano-key white-key" data-pitch="21"><span>A</span></div><div class="piano-key white-key" data-pitch="23"><span>B</span></div>
+              <div class="piano-key white-key" data-pitch="24"><span>C</span></div><div class="piano-key white-key" data-pitch="26"><span>D</span></div><div class="piano-key white-key" data-pitch="28"><span>E</span></div><div class="piano-key white-key" data-pitch="29"><span>F</span></div><div class="piano-key white-key" data-pitch="31"><span>G</span></div><div class="piano-key white-key" data-pitch="33"><span>A</span></div><div class="piano-key white-key" data-pitch="35"><span>B</span></div>
+              <div class="piano-key black-key" data-pitch="-2"><span>A#</span></div>
+              <div class="piano-key black-key key-01" data-pitch="1"><span>C#</span></div><div class="piano-key black-key key-03" data-pitch="3"><span>D#</span></div><div class="piano-key black-key key-06" data-pitch="6"><span>F#</span></div><div class="piano-key black-key key-08" data-pitch="8"><span>G#</span></div><div class="piano-key black-key key-10" data-pitch="10"><span>A#</span></div>
+              <div class="piano-key black-key key-13" data-pitch="13"><span>C#</span></div><div class="piano-key black-key key-15" data-pitch="15"><span>D#</span></div><div class="piano-key black-key key-18" data-pitch="18"><span>F#</span></div><div class="piano-key black-key key-20" data-pitch="20"><span>G#</span></div><div class="piano-key black-key key-22" data-pitch="22"><span>A#</span></div>
+              <div class="piano-key black-key key-25" data-pitch="25"><span>C#</span></div><div class="piano-key black-key key-27" data-pitch="27"><span>D#</span></div><div class="piano-key black-key key-30" data-pitch="30"><span>F#</span></div><div class="piano-key black-key key-32" data-pitch="32"><span>G#</span></div><div class="piano-key black-key key-34" data-pitch="34"><span>A#</span></div>
+            </div>
+            <p class="tiny-copy piano-play-hint">Click any key to hear one note. Use Play Chord for the full voicing.</p>
+            <div class="fingering-toolbar">
+              <span class="piano-label">Suggested fingering</span>
+              <div class="hand-control" role="group" aria-label="Choose fingering hand">
+                <span>Hand:</span>
+                <button class="hand-button is-selected" type="button" data-hand="right" aria-pressed="true">Right</button>
+                <button class="hand-button" type="button" data-hand="left" aria-pressed="false">Left</button>
+              </div>
+            </div>
+            <p id="fingering-text" class="fingering-text"></p>
+            <p class="fingering-note">Suggested basic fingering. The best fingering may depend on the surrounding chords and playing context.</p>
+            <p class="piano-legend">Piano fingers: 1 = thumb, 2 = index, 3 = middle, 4 = ring, 5 = little</p>
+          </section>
+          <details class="panel education-card chord-information">
+            <summary>More chord theory</summary>
+            <div class="education-card-content" aria-labelledby="piano-about-title">
+              <p class="detail-label">CHORD THEORY</p>
+              <h2 id="piano-about-title"></h2>
+              <dl class="theory-grid">
+                <div class="theory-item"><dt>Notes</dt><dd id="piano-detail-notes"></dd></div>
+                <div class="theory-item"><dt>Chord quality</dt><dd id="piano-detail-type"></dd></div>
+                <div class="theory-item"><dt>Interval formula</dt><dd id="piano-formula"></dd></div>
+                <div id="piano-about-list" class="theory-grid-items"></div>
+              </dl>
+            </div>
+          </details>
+        </section>
+
+        <section id="guitar-view" class="instrument-view" role="tabpanel" aria-labelledby="guitar-view-tab" hidden>
+          <section class="panel guitar-section">
+            <div class="guitar-heading">
+              <div><p class="piano-label">Guitar Fingering</p><strong id="guitar-chord-name"></strong></div>
+            </div>
+            <p class="tiny-copy guitar-play-hint">Click any open marker or fretted note to hear that string</p>
+            <div id="guitar-diagram" class="guitar-diagram"></div>
+            <div id="guitar-unavailable" class="guitar-empty-state" hidden>
+              <div class="guitar-empty-illustration" aria-hidden="true"><span></span></div>
+              <div>
+                <h3>Try another guitar voicing</h3>
+                <p class="section-lede">Open the chord picker or study the same notes on Piano.</p>
+                <p class="empty-state-notes">Chord notes: <strong id="guitar-unavailable-notes"></strong></p>
+                <div class="empty-state-actions">
+                  <button id="missing-view-piano" class="secondary" type="button">View on Piano</button>
+                  <button id="missing-choose-chord" class="ghost" type="button">Choose another chord</button>
+                  <button id="missing-simpler-chord" class="ghost" type="button" hidden></button>
+                </div>
+              </div>
+            </div>
+            <div id="guitar-fingering-control" class="guitar-fingering-control" hidden><span>Fingering:</span><div id="guitar-fingering-options" class="guitar-fingering-options" role="group" aria-label="Choose guitar fingering"></div></div>
+            <div id="guitar-fingering-description" class="guitar-fingering-description"><strong id="guitar-fingering-name"></strong><ul id="guitar-fingering-list"></ul></div>
+            <p id="guitar-legend" class="guitar-legend">O = open string&nbsp;&nbsp; X = muted string<br>1 = index&nbsp;&nbsp; 2 = middle&nbsp;&nbsp; 3 = ring&nbsp;&nbsp; 4 = little</p>
+            <details id="guitar-information" class="guitar-chord-information">
+              <summary>Playing information</summary>
+              <div class="guitar-information-content">
+                <p class="detail-label">PLAYING INFORMATION</p>
+                <dl class="overview-stats"><div><dt>Notes</dt><dd id="guitar-detail-notes"></dd></div><div><dt>Type</dt><dd id="guitar-detail-type"></dd></div><div><dt>Shape</dt><dd id="guitar-shape-text"></dd></div></dl>
+                <div id="guitar-tip" class="playing-tip"></div>
+              </div>
+            </details>
+          </section>
+        </section>
+      </div>
+    </section>
+
+    <section class="app-page" data-page="library" aria-labelledby="library-title" hidden>
+      <div class="page-heading library-page-heading section-intro tool-page-heading">
+        <p class="eyebrow">REFERENCE</p>
+        <h1 id="library-title">Chord Library</h1>
+        <p class="section-lede">Browse supported chords by root, then compare piano and guitar shapes.</p>
+      </div>
+
+      <section class="panel library-root-navigation" aria-labelledby="library-root-title">
+        <header class="library-root-heading">
+          <div>
+            <p class="detail-label">PRIMARY BROWSE</p>
+            <h2 id="library-root-title">Choose a root</h2>
+            <p>Start with a note, then explore every supported chord built from it.</p>
+          </div>
+          <div class="audio-options segmented-options library-spelling-control" role="group" aria-labelledby="library-spelling-label">
+            <p id="library-spelling-label" class="control-group-heading">Spelling</p>
+            <label><input type="radio" name="library-spelling" value="sharps" checked><span>Sharps ♯</span></label>
+            <label><input type="radio" name="library-spelling" value="flats"><span>Flats ♭</span></label>
+          </div>
+        </header>
+        <div id="library-root-selector" class="library-root-selector" role="group" aria-label="Choose a root note"></div>
+      </section>
+
+      <section class="panel library-search-panel" aria-label="Search the chord library">
+        <div class="library-search-copy">
+          <p class="detail-label">OR SEARCH DIRECTLY</p>
+          <p>Search every root by symbol, name, alias, category, or formula.</p>
+        </div>
+        <label class="library-search-field" for="library-search">
+          <span class="sr-only">Search chords</span>
+          <input id="library-search" type="search" placeholder="Search by symbol or name…" autocomplete="off">
+        </label>
+        <button id="library-clear-search" class="ghost library-clear-search" type="button" hidden>Clear search</button>
+      </section>
+
+      <header id="library-family-header" class="library-family-header">
+        <p class="eyebrow">ROOT FAMILY</p>
+        <h2 id="library-family-title"></h2>
+        <p id="library-family-description" class="section-lede"></p>
+      </header>
+
+      <div class="library-results-toolbar">
+        <p id="library-results-summary" aria-live="polite"></p>
+      </div>
+
+      <div id="library-layout" class="library-layout">
+        <section class="library-results-column" aria-labelledby="library-results-summary">
+          <div id="library-family-sections" class="library-family-sections"></div>
+          <div id="library-empty-state" class="panel library-empty-state" hidden>
+            <h2>No matching chords</h2>
+            <p class="section-lede">Try another symbol, chord name, alias, or category.</p>
+            <button id="library-empty-clear" class="secondary" type="button">Clear search</button>
+          </div>
+        </section>
+        <aside id="library-detail" class="panel library-detail" aria-live="polite" aria-label="Selected chord details">
+          <div id="library-detail-content"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="chord-picker-dialog" class="chord-picker-dialog" aria-labelledby="chord-picker-dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div>
+          <p class="detail-label">CHORD PICKER</p>
+          <h2 id="chord-picker-dialog-title" tabindex="-1">Choose a chord</h2>
+        </div>
+        <button id="close-chord-picker" class="dialog-close" type="button" aria-label="Close chord picker">&#215;</button>
+      </header>
+      <div id="modal-chord-picker"></div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">Works entirely in your browser. Nothing is uploaded.</footer>
+  <script src="script.js"></script>
+</body>
+</html>
